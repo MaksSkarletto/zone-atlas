@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#191e1a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/atlas-192.png">
+  <script src="pwa.js" defer></script>
+  <title>Атлас Зоны · S.T.A.L.K.E.R. GAMMA</title>
+  <link rel="stylesheet" href="atlas.css">
+  <script src="data/atlas-data.js" defer></script>
+  <script src="data/anomaly-fields.js" defer></script>
+  <script src="data/transitions.js" defer></script>
+  <script src="data/x10-encounter.js" defer></script>
+  <script src="data/x10-plans.js" defer></script>
+  <script src="x10-encounter.js" defer></script>
+  <script src="atlas.js" defer></script>
+</head>
+<body>
+  <header><h1>Атлас Зоны</h1><span>S.T.A.L.K.E.R. GAMMA</span></header>
+  <main id="atlas-layout">
+    <div class="mobile-toolbar" aria-label="Панели атласа">
+      <button id="mobile-levels" type="button" aria-controls="location-panel" aria-expanded="false">Локации</button>
+      <button id="mobile-layers" type="button" aria-controls="map-layers" aria-expanded="false">Слои</button>
+      <button id="mobile-info" type="button" aria-controls="information-panel" aria-expanded="false">Информация</button>
+    </div>
+    <nav id="location-panel" aria-label="Локации">
+      <button id="global" type="button">← Глобальная карта</button>
+      <label for="search">Поиск локаций</label>
+      <input id="search" type="search" placeholder="Название или ID">
+      <div id="levels"></div>
+    </nav>
+    <section class="map-panel" aria-label="Карта">
+      <div class="map-header">
+        <h2 id="map-title">Глобальная карта</h2>
+        <label><input id="show-smarts" type="checkbox" checked> Smart Terrain</label>
+      </div>
+      <div id="map-layers">
+      <fieldset id="respawn-filters" hidden>
+        <legend>Слои карты</legend>
+        <label><input id="respawn-stalkers" type="checkbox" checked><span class="swatch respawn-stalkers"></span> Стоянки сталкеров <output id="count-stalkers"></output></label>
+        <label><input id="respawn-mutants" type="checkbox" checked><span class="swatch respawn-mutants"></span> Территории мутантов <output id="count-mutants"></output></label>
+        <label><input id="show-anomalies" type="checkbox" checked><span class="swatch anomaly-color"></span> Аномальные поля <output id="count-anomalies"></output></label>
+        <label><input id="show-stationary" type="checkbox"><span class="swatch anomaly-color"></span> Стационарные аномалии <output id="count-stationary"></output></label>
+        <label><input id="show-transitions" type="checkbox" checked><span class="swatch transition-swatch" aria-hidden="true">➜</span> Переходы между локациями <output id="count-transitions"></output></label>
+        <label><input id="show-dynamic" type="checkbox"><span class="swatch anomaly-color"></span> Динамические аномалии <output id="count-dynamic"></output></label>
+        <label><input id="respawn-mixed" type="checkbox" checked><span class="swatch respawn-mixed"></span> Смешанные <output id="count-mixed"></output></label>
+        <label><input id="respawn-unknown" type="checkbox" checked><span class="swatch respawn-unknown"></span> Не установлен <output id="count-unknown"></output></label>
+      </fieldset>
+      <fieldset id="x10-controls" hidden>
+        <legend>X‑10 · технический план X/Z, сетка 10 м</legend>
+        <label><input id="x10-show" type="checkbox" checked> <span class="x10-spawn-swatch" aria-hidden="true">●</span> Спавн NPC</label>
+        <label><input id="x10-lower" name="x10-floor" type="radio" checked> Уровень 1 · нижний</label>
+        <label><input id="x10-upper" name="x10-floor" type="radio"> Уровень 2 · верхний</label>
+        <details class="x10-layer-options">
+          <summary>Дополнительные слои</summary>
+          <div class="x10-layer-options-grid">
+            <label><input id="x10-patrol" type="checkbox"> ━ Патрули</label>
+            <label><input id="x10-walk" type="checkbox"> ○ Walk</label>
+            <label><input id="x10-look" type="checkbox"> ◇ Look</label>
+            <label><input id="x10-gaze" type="checkbox"> → Настройка взгляда</label>
+            <label><input id="x10-technical" type="checkbox"> ⇅ Технические точки</label>
+            <label><input id="x10-selected" type="checkbox"> Поведение выбранного NPC</label>
+          </div>
+          <p>Стрелка показывает направление от назначенной позиции walk к точке look.</p>
+        </details>
+      </fieldset>
+      </div>
+      <div id="viewport" tabindex="0" aria-label="Карта. Стрелки перемещают, плюс и минус меняют масштаб.">
+        <div id="stage"></div>
+        <p id="map-message" hidden></p>
+      </div>
+      <div class="zoom" aria-label="Масштаб">
+        <button id="plus" aria-label="Приблизить">+</button>
+        <button id="minus" aria-label="Отдалить">−</button>
+        <button id="fit">Вся карта</button>
+      </div>
+    </section>
+    <aside id="information-panel" aria-label="Информация">
+      <h2 id="info-title"></h2>
+      <p id="count"></p>
+      <p id="info-message"></p>
+      <dl id="details"></dl>
+      <div id="x10-pair-choice" hidden></div>
+      <button id="travel" type="button" hidden>Перейти на карту локации</button>
+      <details id="x10-directory" hidden>
+        <summary>26 NPC и 3 патрульных маршрута</summary>
+        <div id="x10-list"></div>
+      </details>
+      <details id="transition-directory" hidden>
+        <summary>Список переходов</summary>
+        <div id="transition-list"></div>
+      </details>
+      <details id="directory" hidden>
+        <summary>Список Smart Terrain</summary>
+        <div id="territories"></div>
+      </details>
+      <details id="anomaly-directory" hidden>
+        <summary>Список аномальных полей</summary>
+        <div id="anomaly-list"></div>
+      </details>
+      <p id="alife" class="muted" hidden>Smart Terrain — территория симуляции A-Life. Координаты относятся к территории, а правила респавна могут различаться.</p>
+    </aside>
+  </main>
+</body>
+</html>
+
+

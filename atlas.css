@@ -1,0 +1,144 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e6e9e3; background: #101311; --line: #39413b; --muted: #acb8ae; --accent: #cce4bd }
+body { margin: 0 }
+header { display: flex; align-items: baseline; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); background: #191e1a }
+header h1 { margin: 0; font-size: 24px }
+header span, .muted { color: var(--muted); font-size: 13px }
+main { display: grid; grid-template-columns: minmax(180px, 235px) minmax(0, 1fr) minmax(215px, 280px); height: calc(100dvh - 62px); min-height: 430px }
+nav, aside { overflow: auto; padding: 14px; background: #191e1a }
+nav { border-right: 1px solid var(--line) }
+aside { border-left: 1px solid var(--line) }
+label { font-size: 14px }
+nav label { display: block; margin: 15px 0 5px }
+button, input { font: inherit }
+button, input[type=search] { background: #232a24; border: 1px solid #49554b; color: inherit; border-radius: 5px; padding: 6px 9px }
+button { cursor: pointer }
+button:hover, button[aria-current=true] { background: #364338; color: var(--accent) }
+button:focus-visible, input:focus-visible, #viewport:focus-visible { outline: 2px solid #cce4bd; outline-offset: -2px }
+input[type=search], nav button { width: 100% }
+#levels, #territories, #anomaly-list { display: grid; gap: 4px; margin-top: 8px }
+#levels button, #territories button, #anomaly-list button { text-align: left; overflow-wrap: anywhere }
+#levels small { display: block; color: var(--muted) }
+.map-panel { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+.map-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 12px; background: #191e1a }
+h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere }
+#viewport { position: relative; flex: 1; background: #101411; overflow: hidden; overflow: clip; touch-action: none; cursor: grab; min-height: 0 }
+#viewport.dragging { cursor: grabbing }
+#stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none }
+#stage img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; pointer-events: none }
+.area, .smart { position: absolute; pointer-events: auto }
+.area { display: grid; place-items: center; padding: 0; background: #d3efb113; border: calc(1px * var(--inverse)) solid #d5efbe8c; border-radius: 0 }
+.area:hover, .area:focus-visible { z-index: 1; background: #d3efb150 }
+.area span { transform: scale(var(--inverse)); white-space: nowrap; padding: 2px 4px; border-radius: 3px; background: #151915e8; font-size: 11px; line-height: 1.15; pointer-events: none }
+.smart { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; transform: translate(-50%, -50%) scale(var(--inverse)) }
+.smart::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #b6c1b6; border: 1px solid #101311; box-shadow: 0 0 0 1px #e6ebe2 }
+.smart:hover, .smart:focus-visible, .smart[aria-pressed=true] { z-index: 1; background: transparent }
+.smart[aria-pressed=true]::before { background: #fff }
+.smart span { position: absolute; bottom: 100%; background: #171d18; padding: 4px 6px; border: 1px solid #718071; border-radius: 3px; color: #fff; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none }
+.smart:hover span, .smart:focus-visible span { opacity: 1 }
+.zoom { position: absolute; bottom: 12px; left: 12px; display: flex; gap: 5px }
+#map-message { position: relative; z-index: 2; margin: 22px; color: var(--muted); cursor: default }
+aside p, aside dl, aside details { font-size: 14px; line-height: 1.4 }
+#details { margin: 14px 0 }
+#details dt { color: var(--muted); margin-top: 7px }
+#details dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+@media (max-width: 760px) {
+  main { grid-template-columns: minmax(0,1fr) minmax(0,1fr); height: auto }
+  .map-panel { grid-column: 1 / -1; grid-row: 1; height: 63dvh; min-height: 340px }
+  nav, aside { max-height: 56dvh; border-top: 1px solid var(--line) }
+}
+.respawn-stalkers { --respawn-color: #388E3C }
+.respawn-mutants { --respawn-color: #800020 }
+.respawn-mixed { --respawn-color: #E69500 }
+.respawn-unknown { --respawn-color: #808080 }
+#respawn-filters { display: flex; flex-wrap: wrap; gap: 5px 13px; margin: 0; border: 0; padding: 2px 12px 9px; background: #191e1a }
+#respawn-filters legend { color: var(--muted); font-size: 12px }
+#respawn-filters label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px }
+#respawn-filters output { color: var(--muted); font-variant-numeric: tabular-nums }
+.swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--respawn-color) }
+.smart::before { background: var(--respawn-color, #808080) }
+.smart[aria-pressed=true]::before { background: var(--respawn-color, #808080); box-shadow: 0 0 0 2px #fff }
+
+.anomaly-color { --respawn-color: #2979FF }
+.smart::before { width: 10px; height: 10px; border: 1px solid #fff; box-shadow: 0 0 0 1px #101311 }
+.smart[aria-pressed=true]::before { box-shadow: 0 0 0 1px #101311, 0 0 0 3px #fff }
+
+
+.field-overlay { position: absolute; inset: 0; overflow: visible; pointer-events: none }
+.field-shape { fill: #2979ff33; stroke: #2979ff; stroke-width: 1.5; pointer-events: visiblePainted; cursor: pointer }
+.field-shape.assumed { stroke-dasharray: 4 3 }
+.field-shape:hover, .field-shape:focus-visible, .field-shape[aria-pressed=true] { fill: #2979ff66; stroke: #93c3ff; outline: none }
+.smart.anomaly-point { width: 15px; height: 15px }
+.smart.anomaly-point::before { width: 6px; height: 6px; border-width: 1px }
+.smart.dynamic-point::before { background: transparent; border-color: #80b3ff }
+
+.transition-swatch { width: auto; height: auto; color: #63d8ff; font-weight: 700 }
+.smart.transition-point { z-index: 2; width: 21px; height: 21px; overflow: visible }
+.smart.transition-point::before { content: '➜'; display: grid; place-items: center; width: 17px; height: 17px; border: 1px solid #d5f6ff; border-radius: 4px; background: #103650; color: #63d8ff; box-shadow: 0 0 0 1px #0a1620; font-size: 15px; line-height: 1 }
+.smart.transition-point:hover, .smart.transition-point:focus-visible { z-index: 3 }
+.smart.transition-point[aria-pressed=true]::before { background: #205679 }
+#transition-list { display: grid; gap: 4px; margin-top: 8px }
+#transition-list button { text-align: left; overflow-wrap: anywhere }
+#travel { margin-bottom: 10px }
+
+#x10-controls { display: flex; flex-wrap: wrap; gap: 5px 13px; margin: 0; border: 0; padding: 2px 12px 9px; background: #191e1a }
+#x10-controls legend, #x10-controls p { font-size: 13px; color: var(--muted) }
+#x10-controls p { width: 100%; margin: 0 }
+#x10-list { display: grid; gap: 4px; margin-top: 8px }
+#x10-list button { text-align: left; overflow-wrap: anywhere }
+.x10-grid { position: absolute; inset: 0; overflow: visible; background: #151d21; pointer-events: none }
+.x10-grid text { fill: #b7c8ce; font: 11px system-ui, sans-serif }
+.x10-gridline { stroke: #34444c; stroke-width: 1 }
+.x10-axis { stroke: #72909d; stroke-width: 1.5 }
+.x10-grid .lower { --height-color: #ff9a79 }
+.x10-grid .upper { --height-color: #80d8ff }
+.x10-patrol-line { stroke: var(--height-color); stroke-width: 2; opacity: .8 }
+.x10-route-point { fill: var(--height-color); pointer-events: auto }
+.x10-mark { pointer-events: bounding-box; cursor: pointer }
+.x10-mark:focus-visible { outline: none }
+.x10-mark:is(:focus-visible,:hover) :is(.x10-spawn,.x10-walk,.x10-look) { stroke: #fff; stroke-width: 2.5 }
+
+.x10-walk { stroke: var(--height-color); fill: none; stroke-width: 1.5 }
+.x10-look { stroke: #e4d8ff; fill: #614d83; stroke-width: 1 }
+
+
+.x10-grid { background: transparent }
+.x10-connection { pointer-events: auto; cursor: pointer; fill: #ffdb93 !important; font-size: 15px !important; text-anchor: middle; paint-order: stroke; stroke: #151d21; stroke-width: 2px }
+
+.x10-layer-options { width: 100%; color: var(--muted); font-size: 13px }
+.x10-layer-options-grid { display: flex; flex-wrap: wrap; gap: 5px 13px; margin: 6px 0 }
+.x10-npc-dot { fill: #2979FF; stroke: #d7e8ff; stroke-width: 1px; vector-effect: non-scaling-stroke; transform: scale(var(--inverse, 1)); pointer-events: auto; cursor: pointer }
+.x10-npc-dot:focus-visible { outline: none; stroke: #fff; stroke-width: 2px }
+.x10-gaze { stroke: #e4d8ff; stroke-width: 1.4; stroke-dasharray: 4 3 }
+.x10-spawn-swatch { color: #2979FF }
+
+.x10-gridline { stroke: #22292c }
+.x10-axis { stroke: #354247; stroke-width: 1 }
+.x10-grid text { fill: #8c9ca2 }
+.x10-grid text.x10-pair-count {
+  fill: #fff; font: 700 6px system-ui, sans-serif;
+  text-anchor: middle; dominant-baseline: central;
+  transform: scale(var(--inverse, 1)); pointer-events: none;
+}
+#x10-pair-choice { display: grid; gap: 5px; margin-bottom: 12px }
+#x10-pair-choice button { text-align: left; overflow-wrap: anywhere }
+
+.mobile-toolbar { display: none }
+@media (max-width: 760px) {
+  header { gap: 7px 12px; padding: 8px 12px }
+  header h1 { font-size: 19px }
+  #atlas-layout { position: relative; display: flex; flex-direction: column; min-height: 0; height: calc(100dvh - 45px); overflow: hidden }
+  .mobile-toolbar { display: flex; gap: 6px; padding: 5px 8px; background: #191e1a; z-index: 4 }
+  .mobile-toolbar button { flex: 1; min-height: 44px; padding: 4px }
+  .mobile-toolbar button[aria-expanded=true] { border-color: var(--accent) }
+  .map-panel { flex: 1; height: auto; min-height: 0 }
+  nav, aside, #map-layers { display: none; position: absolute; z-index: 3; inset: auto 0 0; max-height: 70%; overflow: auto; overscroll-behavior: contain; background: #191e1a; box-shadow: 0 -4px 16px #0007 }
+  #atlas-layout[data-panel=levels] nav, #atlas-layout[data-panel=info] aside, #atlas-layout[data-panel=layers] #map-layers { display: block }
+  #map-layers { border-top: 1px solid var(--line); padding: 8px }
+  #map-layers label, nav button, aside button { min-height: 44px }
+  #map-layers label { display: inline-flex; align-items: center }
+  nav, aside { font-size: 16px }
+  nav input { font-size: 16px }
+  .zoom button { min-height: 44px; min-width: 44px }
+}
